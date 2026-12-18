@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APDA ADDA | Premium Men's Fashion</title>
+<style>
+:root{--cream:#f4eee4;--paper:#fffaf2;--brown:#4b3025;--tan:#b38a68;--ink:#241b17}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--brown);color:#fff;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-family:Georgia,serif;font-size:27px;letter-spacing:2px}.tag{font-size:11px;letter-spacing:2px;color:#e5cbb1}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}a,button{cursor:pointer}nav a{color:#fff;text-decoration:none;font-size:14px}
+.hero{padding:58px 6%;background:linear-gradient(100deg,#e6d7c5,#f7f0e6);text-align:center}
+.hero h1{font:clamp(32px,6vw,58px) Georgia,serif;margin:0 0 12px;color:var(--brown)}.hero p{letter-spacing:2px;font-size:12px}
+main{max-width:1150px;margin:auto;padding:32px 5%}.toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:20px}
+input,select{padding:12px;border:1px solid #cbb9a5;border-radius:8px;background:#fffaf4;max-width:100%}
+button{border:0;border-radius:8px;background:var(--brown);color:white;padding:11px 16px;font-weight:600}
+button.secondary{background:#dfcbb7;color:var(--brown)}button.danger{background:#8d3028}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{background:var(--paper);border:1px solid #e2d4c4;border-radius:12px;overflow:hidden}
+.photo{height:210px;background:#e8ddcf;display:flex;align-items:center;justify-content:center;color:#8b725e;font:16px Georgia,serif}
+.photo img{width:100%;height:100%;object-fit:cover}.details{padding:15px}.details h3{margin:0 0 7px;font:20px Georgia,serif}.price{font-weight:bold;color:var(--brown)}
+.panel{background:var(--paper);border:1px solid #dfd0be;border-radius:12px;padding:18px;margin:22px 0}
+.hidden{display:none!important}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:150px}
+small,.muted{color:#76685c}footer{text-align:center;background:var(--brown);color:#f5e9dc;padding:26px;margin-top:45px}
+#message{margin:12px 0;color:#68452e;white-space:pre-wrap}.admin-products{display:grid;gap:8px}
+</style>
+</head>
+<body>
+<header><div><div class="brand">APDA ADDA</div><div class="tag">OWN YOUR STYLE. DEFINE YOUR IDENTITY.</div></div>
+<nav><a href="#products">Shop</a><a href="#admin">Owner Login</a></nav></header>
+<section class="hero"><h1>Premium Men's Fashion</h1><p>TIMELESS STYLE. EVERYDAY CONFIDENCE.</p><a href="#products"><button>Explore Collection</button></a></section>
+<main>
+<section id="products"><div class="toolbar"><div><h2>Our Collection</h2><small>Discover your everyday style.</small></div>
+<div class="row"><input id="search" placeholder="Search products"><select id="category"><option value="">All categories</option><option>T-Shirts</option><option>Shirts</option><option>Jeans</option><option>Trousers</option><option>Hoodies</option><option>Jackets</option><option>Accessories</option></select></div></div>
+<div id="productGrid" class="grid"><p>Loading products…</p></div></section>
+<section id="admin" class="panel"><h2>Owner Login</h2><p class="muted">Only the store owner can add, edit or delete products.</p>
+<div id="loginBox"><div class="row"><input id="email" type="email" placeholder="Owner email"><input id="password" type="password" placeholder="Password"></div><div class="row" style="margin-top:10px"><button id="loginBtn">Login</button><button id="logoutBtn" class="secondary hidden">Logout</button></div></div>
+<div id="adminBox" class="hidden"><h3>Add / Update product</h3><div class="row"><input id="pname" placeholder="Product name"><input id="pprice" type="number" min="0" placeholder="Price (₹)"></div>
+<div class="row" style="margin-top:9px"><select id="pcat"><option>T-Shirts</option><option>Shirts</option><option>Jeans</option><option>Trousers</option><option>Hoodies</option><option>Jackets</option><option>Accessories</option></select><input id="pimage" placeholder="Image URL (optional)"></div>
+<div class="row" style="margin-top:9px"><input id="pdesc" placeholder="Short description"><button id="saveBtn">Save product</button><button id="cancelBtn" class="secondary hidden">Cancel edit</button></div>
+<h3>Your products</h3><div id="adminProducts" class="admin-products"></div></div><div id="message"></div></section>
+</main><footer>APDA ADDA · Premium Men's Fashion</footer>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// Firebase project configuration supplied for APDA ADDA.
+const firebaseConfig = {
+  apiKey: "AIzaSyA4WXqM TU-7UnB5NYgnqmnE4EDwrx-M8-8".replace(" ",""),
+  authDomain: "apna-adda-65a46.firebaseapp.com",
+  projectId: "apna-adda-65a46",
+  storageBucket: "apna-adda-65a46.firebasestorage.app",
+  messagingSenderId: "845402383644",
+  appId: "1:845402383644:web:318b911d36374ee87206d9",
+  measurementId: "G-YB2G9515LN"
+};
+const OWNER_EMAIL = "ssmit7198@gmail.com";
+const app=initializeApp(firebaseConfig), db=getFirestore(app), auth=getAuth(app);
+const productsRef=collection(db,"products");
+let products=[], editingId=null, isOwner=false;
+const $=id=>document.getElementById(id), msg=t=>$("message").textContent=t;
+function safe(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadProducts(){
+  try{const snap=await getDocs(productsRef);products=snap.docs.map(d=>({id:d.id,...d.data()}));renderProducts();renderAdmin();}
+  catch(e){$("productGrid").innerHTML="<p>Products are not available yet. Please try again later.</p>";msg("Firebase setup pending: "+e.message);}
+}
+function renderProducts(){
+ const term=$("search").value.toLowerCase(),cat=$("category").value;
+ const shown=products.filter(p=>(!cat||p.category===cat)&&(`${p.name||""} ${p.description||""}`).toLowerCase().includes(term));
+ $("productGrid").innerHTML=shown.length?shown.map(p=>`<article class="card"><div class="photo">${p.image?`<img src="${safe(p.image)}" alt="${safe(p.name)}" onerror="this.remove()">`:"APDA ADDA"}</div><div class="details"><h3>${safe(p.name)}</h3><div class="price">₹${Number(p.price||0).toLocaleString("en-IN")}</div><small>${safe(p.category||"")}</small><p>${safe(p.description||"")}</p></div></article>`).join(""):"<p>No products found yet.</p>";
+}
+function renderAdmin(){
+ $("adminProducts").innerHTML=products.map(p=>`<div class="row"><span style="flex:1">${safe(p.name)} — ₹${Number(p.price||0)}</span><button class="secondary" data-edit="${p.id}">Edit</button><button class="danger" data-delete="${p.id}">Delete</button></div>`).join("")||"<small>No products added yet.</small>";
+}
+onAuthStateChanged(auth,user=>{isOwner=!!user&&user.email===OWNER_EMAIL;$("adminBox").classList.toggle("hidden",!isOwner);$("logoutBtn").classList.toggle("hidden",!user);$("loginBtn").classList.toggle("hidden",!!user);if(user&&!isOwner)msg("This account is not the store owner.");});
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);msg("Login successful.");}catch(e){msg("Login nahi hua: "+e.message);}};
+$("logoutBtn").onclick=async()=>{await signOut(auth);msg("Logged out.");};
+$("saveBtn").onclick=async()=>{if(!isOwner)return msg("Owner login required.");const data={name:$("pname").value.trim(),price:Number($("pprice").value),category:$("pcat").value,image:$("pimage").value.trim(),description:$("pdesc").value.trim(),updatedAt:Date.now()};if(!data.name||!Number.isFinite(data.price)||data.price<0)return msg("Product name aur sahi price bharo.");try{if(editingId)await updateDoc(doc(db,"products",editingId),data);else await addDoc(productsRef,{...data,createdAt:Date.now()});clearForm();msg("Product saved.");await loadProducts();}catch(e){msg("Save failed: "+e.message);}};
+function clearForm(){editingId=null;["pname","pprice","pimage","pdesc"].forEach(x=>$(x).value="");$("saveBtn").textContent="Save product";$("cancelBtn").classList.add("hidden");}
+$("cancelBtn").onclick=clearForm;
+$("adminProducts").onclick=async e=>{const id=e.target.dataset.edit||e.target.dataset.delete;if(!id||!isOwner)return;const p=products.find(x=>x.id===id);if(e.target.dataset.edit){editingId=id;$("pname").value=p.name||"";$("pprice").value=p.price??"";$("pcat").value=p.category||"T-Shirts";$("pimage").value=p.image||"";$("pdesc").value=p.description||"";$("saveBtn").textContent="Update product";$("cancelBtn").classList.remove("hidden");}else if(confirm("Delete this product?")){try{await deleteDoc(doc(db,"products",id));msg("Product deleted.");await loadProducts();}catch(err){msg("Delete failed: "+err.message);}}};
+$("search").oninput=renderProducts;$("category").onchange=renderProducts;loadProducts();
+</script></body></html>
